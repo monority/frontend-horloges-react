@@ -36,40 +36,45 @@ const ACCENT = {
 
 const Toast = () => {
   const { toast, hideToast } = useUI();
-  const [visible,  setVisible]  = useState(false);
-  const [progress, setProgress] = useState(100);
+  const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const frameRef = useRef<number>(0);
-  const startRef = useRef<number>(0);
+  const exitRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTimers = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    if (exitRef.current) clearTimeout(exitRef.current);
+    timerRef.current = null;
+    exitRef.current = null;
+  }, []);
 
   useEffect(() => {
     if (!toast) { setVisible(false); return; }
-
+    // New toast — reset every pending dismissal (fixes dismiss-then-new-toast races)
+    clearTimers();
     setVisible(true);
-    setProgress(100);
-    startRef.current = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = now - startRef.current;
-      setProgress(Math.max(0, 100 - (elapsed / DURATION) * 100));
-      if (elapsed < DURATION) frameRef.current = requestAnimationFrame(tick);
-    };
-    frameRef.current = requestAnimationFrame(tick);
-
+    setPaused(false);
     timerRef.current = setTimeout(() => {
       setVisible(false);
-      setTimeout(hideToast, 300);
+      exitRef.current = setTimeout(hideToast, 300);
     }, DURATION);
-
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      cancelAnimationFrame(frameRef.current);
-    };
-  }, [toast, hideToast]);
+    return clearTimers;
+  }, [toast, hideToast, clearTimers]);
 
   const dismiss = useCallback(() => {
+    clearTimers();
     setVisible(false);
-    setTimeout(hideToast, 300);
+    exitRef.current = setTimeout(hideToast, 300);
+  }, [hideToast, clearTimers]);
+
+  // Pause auto-dismiss while the user hovers/focuses (WCAG 2.2.1)
+  const pause = useCallback(() => { clearTimers(); setPaused(true); }, [clearTimers]);
+  const resume = useCallback(() => {
+    setPaused(false);
+    timerRef.current = setTimeout(() => {
+      setVisible(false);
+      exitRef.current = setTimeout(hideToast, 300);
+    }, DURATION);
   }, [hideToast]);
 
   if (!toast) return null;
@@ -81,6 +86,10 @@ const Toast = () => {
     <div
       role="alert"
       aria-live={type === 'error' ? 'assertive' : 'polite'}
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onFocus={pause}
+      onBlur={resume}
       className={`fixed bottom-6 right-6 z-[9999] min-w-[260px] max-w-[340px] bg-[#1a1a1a] border border-white/[0.08] overflow-hidden transition-all duration-300 ${
         visible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0 pointer-events-none'
       }`}
@@ -91,16 +100,16 @@ const Toast = () => {
         <button
           onClick={dismiss}
           aria-label="Dismiss notification"
-          className="flex-shrink-0 text-white/25 hover:text-white transition-colors"
+          className="flex-shrink-0 text-white/50 hover:text-white transition-colors"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
         </button>
       </div>
-      {/* Progress bar */}
+      {/* Progress bar — pure CSS, no rAF loop */}
       <div className="h-px bg-white/5" aria-hidden="true">
-        <div className={`h-full ${accent} transition-none`} style={{ width: `${progress}%` }} />
+        <div className={`h-full toast-progress ${paused ? 'toast-progress-paused' : ''} ${accent}`} />
       </div>
     </div>
   );

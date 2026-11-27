@@ -2,9 +2,8 @@
  * Reveal — scroll-triggered fade-in using Framer Motion whileInView.
  * Optimized: once=true, larger margin to trigger early, reduced offset.
  */
-import { memo } from 'react';
+import { memo, ReactNode } from 'react';
 import { motion, Variants } from 'framer-motion';
-import { ReactNode } from 'react';
 
 interface RevealProps {
   children: ReactNode;

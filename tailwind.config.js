@@ -8,8 +8,6 @@ export default {
     extend: {
       colors: {
         brand: '#000000',
-        'brand-dark': '#1a1a1a',
-        'brand-light': '#333333',
         accent: '#dc2626',
         dark: '#0a0a0a',
         light: '#f5f5f5',
@@ -20,7 +18,7 @@ export default {
         info: '#3b82f6',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        display: ['"DM Serif Display"', 'serif'],
       },
     },
   },

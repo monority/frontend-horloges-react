@@ -7,87 +7,92 @@
   </url>
   <url>
     <loc>https://horloge.com/shop</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.9</priority>
     <changefreq>daily</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/shop/men</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.8</priority>
     <changefreq>weekly</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/shop/women</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.8</priority>
     <changefreq>weekly</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/shop/new</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.8</priority>
     <changefreq>daily</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/shop/sale</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.8</priority>
     <changefreq>daily</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/search</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.6</priority>
     <changefreq>weekly</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/about</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.6</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/sustainability</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.5</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/press</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.5</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/careers</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.5</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/help/faq</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/help/shipping</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.6</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/help/returns</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.6</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/help/size-guide</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.6</priority>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://horloge.com/help/track</loc>
+    <lastmod>2026-11-22</lastmod>
     <priority>0.5</priority>
     <changefreq>monthly</changefreq>
-  </url>
-  <url>
-    <loc>https://horloge.com/legal/privacy</loc>
-    <priority>0.3</priority>
-    <changefreq>yearly</changefreq>
-  </url>
-  <url>
-    <loc>https://horloge.com/legal/terms</loc>
-    <priority>0.3</priority>
-    <changefreq>yearly</changefreq>
   </url>
 </urlset>

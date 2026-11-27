@@ -12,7 +12,7 @@ const Sustainability = () => (
       <Reveal>
         <DarkSection title="Our Commitment" id="commitment">
           <p className="text-white/50 text-sm leading-relaxed">
-            At HORLOGÉS, we believe the watch industry has a responsibility to do better. From the way we
+            At HORLOGÉ, we believe the watch industry has a responsibility to do better. From the way we
             package products to the partners we choose, every decision is guided by our goal to reduce our
             environmental footprint while maintaining the highest standards of quality.
           </p>
@@ -28,7 +28,7 @@ const Sustainability = () => (
           <RevealItem key={title}>
             <div className="bg-[#0a0a0a] p-8">
               <h3 className="text-white font-semibold mb-3">{title}</h3>
-              <p className="text-white/40 text-sm leading-relaxed">{text}</p>
+              <p className="text-white/50 text-sm leading-relaxed">{text}</p>
             </div>
           </RevealItem>
         ))}
@@ -46,9 +46,9 @@ const Sustainability = () => (
               <div key={label as string} className="border-b border-white/[0.06] pb-6">
                 <div className="flex justify-between items-center mb-1">
                   <span className="text-white text-sm font-medium">{label}</span>
-                  <span className="text-white/40 text-xs">{pct}%</span>
+                  <span className="text-white/50 text-xs">{pct}%</span>
                 </div>
-                <p className="text-white/30 text-xs mb-3">{desc}</p>
+                <p className="text-white/50 text-xs mb-3">{desc}</p>
                 <div className="w-full bg-white/5 h-px">
                   <motion.div
                     className="bg-white/40 h-px"

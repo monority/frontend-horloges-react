@@ -1,5 +1,4 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 
 const FOOTER_LINKS = {
   collections: [
@@ -25,14 +24,14 @@ const FOOTER_LINKS = {
 };
 
 const FooterLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
-  <motion.li whileHover={{ x: 4 }} transition={{ duration: 0.2 }}>
+  <li className="footer-link">
     <Link
       to={to}
-      className="text-white/35 hover:text-white transition-colors text-sm inline-block"
+      className="text-white/50 hover:text-white transition-colors text-sm inline-block"
     >
       {children}
     </Link>
-  </motion.li>
+  </li>
 );
 
 const Footer = () => {
@@ -50,13 +49,12 @@ const Footer = () => {
             <div>
               <button
                 onClick={() => navigate('/')}
-                className="text-white text-2xl font-black tracking-[-0.02em] mb-4 block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
-                style={{ fontFamily: "'DM Serif Display', serif" }}
-                aria-label="HORLOGÉS home"
+                className="text-white text-2xl font-black tracking-[-0.02em] mb-4 block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30 font-display"
+                aria-label="HORLOGÉ home"
               >
-                HORLOGÉS
+                HORLOGÉ
               </button>
-              <p className="text-white/30 text-xs leading-relaxed max-w-[220px]">
+              <p className="text-white/50 text-xs leading-relaxed max-w-[220px]">
                 Curated luxury timepieces for the modern collector. Authenticated, insured, delivered.
               </p>
             </div>
@@ -69,8 +67,8 @@ const Footer = () => {
                 ['✦', '30-day returns'],
               ].map(([icon, text]) => (
                 <div key={text} className="flex items-center gap-2">
-                  <span className="text-white/20 text-[10px]">{icon}</span>
-                  <span className="text-white/25 text-xs tracking-wide">{text}</span>
+                  <span className="text-white/50 text-[10px]">{icon}</span>
+                  <span className="text-white/50 text-xs tracking-wide">{text}</span>
                 </div>
               ))}
             </div>
@@ -78,7 +76,7 @@ const Footer = () => {
 
           {/* Collections */}
           <div>
-            <p className="text-white/20 text-[10px] tracking-[0.25em] uppercase font-semibold mb-6">Collections</p>
+            <p className="text-white/50 text-[10px] tracking-[0.25em] uppercase font-semibold mb-6">Collections</p>
             <ul className="space-y-3">
               {FOOTER_LINKS.collections.map((link) => (
                 <FooterLink key={link.label} to={link.path}>{link.label}</FooterLink>
@@ -88,7 +86,7 @@ const Footer = () => {
 
           {/* Services */}
           <div>
-            <p className="text-white/20 text-[10px] tracking-[0.25em] uppercase font-semibold mb-6">Services</p>
+            <p className="text-white/50 text-[10px] tracking-[0.25em] uppercase font-semibold mb-6">Services</p>
             <ul className="space-y-3">
               {FOOTER_LINKS.services.map((link) => (
                 <FooterLink key={link.label} to={link.path}>{link.label}</FooterLink>
@@ -98,7 +96,7 @@ const Footer = () => {
 
           {/* Company */}
           <div>
-            <p className="text-white/20 text-[10px] tracking-[0.25em] uppercase font-semibold mb-6">Company</p>
+            <p className="text-white/50 text-[10px] tracking-[0.25em] uppercase font-semibold mb-6">Company</p>
             <ul className="space-y-3">
               {FOOTER_LINKS.company.map((link) => (
                 <FooterLink key={link.label} to={link.path}>{link.label}</FooterLink>
@@ -109,15 +107,15 @@ const Footer = () => {
 
         {/* Bottom bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-6">
-          <p className="text-white/15 text-xs tracking-wide">
-            &copy; 2026 HORLOGÉS. All rights reserved.
+          <p className="text-white/50 text-xs tracking-wide">
+            &copy; 2026 HORLOGÉ. All rights reserved.
           </p>
           <div className="flex items-center gap-6 text-xs">
-            <Link to="/legal/privacy" className="text-white/15 hover:text-white/40 transition-colors">
+            <Link to="/legal/privacy" className="text-white/50 hover:text-white/50 transition-colors">
               Privacy Policy
             </Link>
             <span className="text-white/10" aria-hidden="true">·</span>
-            <Link to="/legal/terms" className="text-white/15 hover:text-white/40 transition-colors">
+            <Link to="/legal/terms" className="text-white/50 hover:text-white/50 transition-colors">
               Terms &amp; Conditions
             </Link>
           </div>

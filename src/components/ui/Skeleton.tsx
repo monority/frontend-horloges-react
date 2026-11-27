@@ -1,11 +1,11 @@
-import { HTMLAttributes, ReactNode } from 'react';
+import { HTMLAttributes } from 'react';
 
 interface SkeletonBaseProps extends HTMLAttributes<HTMLDivElement> {
   className?: string;
 }
 
 /**
- * Composant de base — barre de skeleton animée.
+ * Base component — animated skeleton bar.
  */
 const SkeletonBase = ({ className = '', ...props }: SkeletonBaseProps) => (
   <div className={`animate-pulse bg-gray-200 rounded-lg ${className}`} aria-hidden="true" {...props} />
@@ -16,7 +16,7 @@ interface ProductGridSkeletonProps {
 }
 
 /**
- * Grille de skeletons pour la page Shop / Home.
+ * Product grid skeleton for the Shop / Home pages.
  */
 export const ProductGridSkeleton = ({ count = 8 }: ProductGridSkeletonProps) => (
   <div className="products-grid" role="status" aria-label="Loading products">
@@ -26,14 +26,14 @@ export const ProductGridSkeleton = ({ count = 8 }: ProductGridSkeletonProps) => 
 );
 
 /**
- * Skeleton d'une ProductCard — même dimensions que la vraie card.
+ * Single ProductCard skeleton — same dimensions as the real card.
  */
-export const ProductCardSkeleton = () => (
+const ProductCardSkeleton = () => (
   <div className="card overflow-hidden" aria-hidden="true">
     {/* Image */}
     <SkeletonBase className="w-full aspect-square rounded-none" />
     {/* Body */}
-    <div className="card-body space-y-3">
+    <div className="space-y-3">
       <SkeletonBase className="h-3 w-1/3" />
       <SkeletonBase className="h-4 w-3/4" />
       <div className="flex gap-1">
@@ -49,16 +49,16 @@ interface CategoryGridSkeletonProps {
 }
 
 /**
- * Skeleton d'une CategoryCard.
+ * Single category card skeleton.
  */
-export const CategoryCardSkeleton = () => (
+const CategoryCardSkeleton = () => (
   <div className="card overflow-hidden" aria-hidden="true">
     <SkeletonBase className="w-full rounded-none" style={{ aspectRatio: '16/10' }} />
   </div>
 );
 
 /**
- * Grille de skeletons pour les catégories.
+ * Category grid skeleton.
  */
 export const CategoryGridSkeleton = ({ count = 4 }: CategoryGridSkeletonProps) => (
   <div className="categories-grid" role="status" aria-label="Loading categories">
@@ -94,5 +94,3 @@ export const ProductDetailSkeleton = () => (
     </div>
   </div>
 );
-
-export default SkeletonBase;

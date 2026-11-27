@@ -1,13 +1,16 @@
 import { useRef, useEffect, useCallback, memo } from 'react';
-import { motion, useTransform, useScroll } from 'framer-motion';
+import { motion, useTransform, useScroll, type Variants } from 'framer-motion';
 
 const WATCH_IMAGE = 'https://cdn.dummyjson.com/product-images/mens-watches/rolex-cellini-date-black-dial/1.webp';
 const FALLBACK_IMG = 'https://cdn.dummyjson.com/product-images/mens-watches/longines-master-collection/1.webp';
 
 const TICKER = ['NEW ARRIVALS', 'FREE SHIPPING OVER $200', 'LUXURY TIMEPIECES', 'EXCLUSIVE DROPS', 'LIMITED EDITIONS', 'AUTHENTICATED'];
 
+// Entrance variants — transform-only (no opacity): above-the-fold content
+// paints at first render instead of after the JS animation, which would
+// otherwise push the LCP past hydration. The slide-up keeps the motion.
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.15 } } };
-const fadeUp = { hidden: { opacity: 0, y: 28 }, visible: { opacity: 1, y: 0, transition: { duration: 0.75, ease: [0.25, 0.1, 0.25, 1] } } };
+const fadeUp: Variants = { hidden: { y: 24 }, visible: { y: 0, transition: { duration: 0.75, ease: [0.25, 0.1, 0.25, 1] } } };
 
 // ── Animated background canvas ────────────────────────────────────────────────
 const HeroBg = memo(() => {
@@ -52,10 +55,8 @@ const HeroBg = memo(() => {
       });
     };
 
-    let frame = 0;
     const draw = () => {
       raf = requestAnimationFrame(draw);
-      frame++;
       ctx.fillStyle = '#080808';
       ctx.fillRect(0, 0, w, h);
 
@@ -93,19 +94,46 @@ const HeroBg = memo(() => {
     };
 
     resize();
-    const start = () => { raf = requestAnimationFrame(draw); };
-    if ('requestIdleCallback' in window) {
-      (window as any).requestIdleCallback(start, { timeout: 500 });
-    } else {
-      setTimeout(start, 100);
-    }
+
+    // Reduced motion: render one static frame, no rAF loop
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const startLoop = () => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+    const stopLoop = () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    };
 
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
+    let startTimer = 0;
+    let io: IntersectionObserver | undefined;
+
+    if (reduced) {
+      draw();
+    } else {
+      // Pause the full-canvas repaint while the hero is off-screen
+      io = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) startLoop();
+        else stopLoop();
+      }, { threshold: 0 });
+      io.observe(canvas);
+
+      const start = () => startLoop();
+      if ('requestIdleCallback' in window) {
+        (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback?.(start, { timeout: 500 });
+      } else {
+        startTimer = setTimeout(start, 100);
+      }
+    }
+
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
       cancelAnimationFrame(resizeRaf);
+      if (startTimer) window.clearTimeout(startTimer);
+      io?.disconnect();
       ro.disconnect();
     };
   }, []);
@@ -120,7 +148,7 @@ const HeroBg = memo(() => {
 });
 HeroBg.displayName = 'HeroBg';
 
-const ParallaxWatch = memo(({ onError }: { onError: (e: any) => void }) => {
+const ParallaxWatch = memo(({ onError }: { onError: (e: React.SyntheticEvent<HTMLImageElement>) => void }) => {
   const { scrollY } = useScroll();
   const rotateZ = useTransform(scrollY, [0, 500], [0, 12]);
 
@@ -128,9 +156,10 @@ const ParallaxWatch = memo(({ onError }: { onError: (e: any) => void }) => {
     <motion.div
       className="relative z-10 w-full max-w-[460px] lg:max-w-none lg:w-[82%] will-change-transform"
       style={{ rotateZ, transformPerspective: 1200 }}
-      initial={{ opacity: 0, y: 70, rotate: -14 }}
-      animate={{ opacity: 1, y: 0, rotate: -5 }}
-      transition={{ duration: 1.5, ease: [0.25, 0.1, 0.25, 1], delay: 0.1 }}
+      // Visible from first render (LCP element) — slides/rotates in, no fade
+      initial={{ y: 70, rotate: -14 }}
+      animate={{ y: 0, rotate: -5 }}
+      transition={{ duration: 1.2, ease: [0.25, 0.1, 0.25, 1], delay: 0.1 }}
     >
       <div
         className="absolute -bottom-10 left-1/2 -translate-x-1/2 w-3/4 h-24 pointer-events-none"
@@ -194,19 +223,21 @@ const Hero = memo(({ onPrimaryClick, onSecondaryClick }: HeroProps) => {
           </motion.div>
 
           <div className="mt-12 lg:mt-0">
-            <motion.h1
+            {/* The h1 is the LCP element — visible at first render (no opacity
+                entrance), so it paints as soon as the page renders, not after
+                the JS animation stagger. Everything else keeps its entrance. */}
+            <h1
               id="hero-title"
-              className="text-white leading-[0.88] mb-8"
-              style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(3.2rem, 8vw, 7rem)', letterSpacing: '-0.02em' }}
-              variants={fadeUp}
+              className="text-white leading-[0.88] mb-8 font-display"
+              style={{ fontSize: 'clamp(3.2rem, 8vw, 7rem)', letterSpacing: '-0.02em' }}
             >
               Time Is The<br />
-              <em className="not-italic" style={{ WebkitTextStroke: '1px rgba(255,255,255,0.3)', color: 'transparent' }}>
+              <em className="not-italic" style={{ WebkitTextStroke: '1.5px rgba(255,255,255,0.75)', color: 'transparent' }}>
                 Statement
               </em>
-            </motion.h1>
+            </h1>
 
-            <motion.p className="text-white/45 text-base leading-relaxed max-w-sm mb-10" variants={fadeUp}>
+            <motion.p className="text-white/50 text-base leading-relaxed max-w-sm mb-10" variants={fadeUp}>
               Curated luxury timepieces for those who understand that a watch is never just a watch.
             </motion.p>
 
@@ -214,8 +245,7 @@ const Hero = memo(({ onPrimaryClick, onSecondaryClick }: HeroProps) => {
               <motion.button
                 onClick={onPrimaryClick}
                 className="relative overflow-hidden flex items-center gap-3 bg-white text-black px-7 py-4 text-xs font-bold tracking-[0.2em] uppercase"
-                aria-label="Shop the collection"
-                whileHover={{ scale: 1.02 }}
+                                whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
               >
                 <motion.span
@@ -258,8 +288,8 @@ const Hero = memo(({ onPrimaryClick, onSecondaryClick }: HeroProps) => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.8 + i * 0.1, duration: 0.5 }}
               >
-                <p className="text-white text-xl font-bold" style={{ fontFamily: "'DM Serif Display', serif" }}>{value}</p>
-                <p className="text-white/35 text-[10px] tracking-[0.2em] uppercase mt-0.5">{label}</p>
+                <p className="text-white text-xl font-bold font-display">{value}</p>
+                <p className="text-white/50 text-[10px] tracking-[0.2em] uppercase mt-0.5">{label}</p>
               </motion.div>
             ))}
           </motion.div>
@@ -276,10 +306,9 @@ const Hero = memo(({ onPrimaryClick, onSecondaryClick }: HeroProps) => {
           />
 
           <motion.span
-            className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap font-black select-none pointer-events-none"
+            className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap font-black select-none pointer-events-none font-display"
             style={{
               fontSize: 'clamp(5rem, 17vw, 15rem)',
-              fontFamily: "'DM Serif Display', serif",
               letterSpacing: '-0.04em',
               WebkitTextStroke: '1px rgba(255,255,255,0.04)',
               color: 'transparent',
@@ -299,8 +328,8 @@ const Hero = memo(({ onPrimaryClick, onSecondaryClick }: HeroProps) => {
             animate={{ opacity: 1, x: 0, y: 0 }}
             transition={{ duration: 0.7, delay: 1 }}
           >
-            <p className="text-white/40 text-[10px] tracking-[0.2em] uppercase">New Drop</p>
-            <p className="text-white text-sm font-semibold mt-0.5" style={{ fontFamily: "'DM Serif Display', serif" }}>Rolex Cellini</p>
+            <p className="text-white/50 text-[10px] tracking-[0.2em] uppercase">New Drop</p>
+            <p className="text-white text-sm font-semibold mt-0.5 font-display">Rolex Cellini</p>
           </motion.div>
 
           <motion.div
@@ -316,7 +345,7 @@ const Hero = memo(({ onPrimaryClick, onSecondaryClick }: HeroProps) => {
               animate={{ height: 48 }}
               transition={{ duration: 0.6, delay: 1.3 }}
             />
-            <span className="text-white/35 text-[10px] tracking-[0.3em] uppercase" style={{ writingMode: 'vertical-rl' }}>Premium</span>
+            <span className="text-white/50 text-[10px] tracking-[0.3em] uppercase" style={{ writingMode: 'vertical-rl' }}>Premium</span>
             <motion.span
               className="w-px bg-white/20"
               initial={{ height: 0 }}
@@ -331,11 +360,11 @@ const Hero = memo(({ onPrimaryClick, onSecondaryClick }: HeroProps) => {
 
       <div className="relative z-10 border-t border-white/[0.06] overflow-hidden py-3 bg-white/[0.015]" aria-hidden="true">
         <div
-          className="flex gap-12 whitespace-nowrap"
+          className="marquee-track flex gap-12 whitespace-nowrap"
           style={{ animation: 'ticker 24s linear infinite' }}
         >
           {[...TICKER, ...TICKER].map((item, i) => (
-            <span key={i} className="text-white/25 text-[10px] tracking-[0.3em] uppercase font-medium flex items-center gap-12 flex-shrink-0">
+            <span key={i} className="text-white/50 text-[10px] tracking-[0.3em] uppercase font-medium flex items-center gap-12 flex-shrink-0">
               {item}
               <span className="w-1 h-1 rounded-full bg-white/15 inline-block" />
             </span>

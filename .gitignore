@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Build/test artifacts
+tsconfig.tsbuildinfo
+playwright-report/
+test-results/
+lighthouse-report.html
+lh-*.json
+lighthouse-*.json

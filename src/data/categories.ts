@@ -36,8 +36,3 @@ export const categories: Category[] = [
 ];
 
 export const getAllCategories = (): Category[] => categories;
-
-export const getCategoryBySlug = (slug: string): Category | undefined =>
-  categories.find((c) => c.slug === slug);
-
-export default categories;

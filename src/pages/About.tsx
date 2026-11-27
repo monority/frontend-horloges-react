@@ -1,16 +1,16 @@
 import { Link } from 'react-router-dom';
 import PageMeta from '../components/ui/PageMeta';
-import { DarkPage, DarkCard, DarkSection } from '../components/ui/DarkPage';
+import { DarkPage, DarkSection } from '../components/ui/DarkPage';
 import { Reveal, RevealGroup, RevealItem } from '../components/ui/Reveal';
 
 const About = () => (
   <div className="min-h-screen bg-[#0a0a0a]">
-    <PageMeta title="About Us" description="HORLOGÉS — curated luxury timepieces since 2019. Born from a passion for horology, built for the modern collector." canonical="/about" />
-    <DarkPage title="About HORLOGÉS" subtitle="Born from a passion for horology. Built for the modern collector." label="Our Story">
+    <PageMeta title="About Us" description="HORLOGÉ — curated luxury timepieces since 2019. Born from a passion for horology, built for the modern collector." canonical="/about" />
+    <DarkPage title="About HORLOGÉ" subtitle="Born from a passion for horology. Built for the modern collector." label="Our Story">
       <Reveal>
         <DarkSection title="Our Mission" id="mission">
           <p className="text-white/50 text-sm leading-relaxed">
-            HORLOGÉS was founded with a single vision: make premium timepiece culture accessible to every collector.
+            HORLOGÉ was founded with a single vision: make premium timepiece culture accessible to every collector.
             We believe a great watch is never just an accessory — it's a statement of craft, heritage, and identity.
             Every piece we carry is curated for quality, movement, and cultural relevance.
           </p>
@@ -21,8 +21,8 @@ const About = () => (
         {[['2019', 'Founded'], ['50K+', 'Collectors'], ['200+', 'References']].map(([val, label]) => (
           <RevealItem key={label}>
             <div className="bg-[#0a0a0a] p-8 text-center">
-              <p className="text-white text-3xl font-bold mb-1" style={{ fontFamily: "'DM Serif Display', serif" }}>{val}</p>
-              <p className="text-white/30 text-xs tracking-[0.2em] uppercase">{label}</p>
+              <p className="text-white text-3xl font-bold mb-1 font-display">{val}</p>
+              <p className="text-white/50 text-xs tracking-[0.2em] uppercase">{label}</p>
             </div>
           </RevealItem>
         ))}
@@ -52,9 +52,9 @@ const About = () => (
         ].map(({ title, text }) => (
           <RevealItem key={title}>
             <div className="bg-[#0a0a0a] p-8">
-              <p className="text-white/20 text-[10px] tracking-[0.25em] uppercase mb-3">✦</p>
+              <p className="text-white/50 text-[10px] tracking-[0.25em] uppercase mb-3">✦</p>
               <h3 className="text-white font-semibold mb-2">{title}</h3>
-              <p className="text-white/40 text-sm leading-relaxed">{text}</p>
+              <p className="text-white/50 text-sm leading-relaxed">{text}</p>
             </div>
           </RevealItem>
         ))}

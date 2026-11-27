@@ -1,7 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { createPortal } from 'react-dom';
-import { useCart, useAuth } from '../../store';
+import { useAppStore } from '../../store';
+import { CartIcon, HeartIcon, SearchIcon, UserIcon, CloseIcon, MenuIcon } from '../ui/icons';
 
 const NAV_LINKS = [
   { label: "Men's", path: '/shop/men' },
@@ -10,43 +11,18 @@ const NAV_LINKS = [
   { label: 'Sale', path: '/shop/sale', highlight: true },
 ];
 
-const CartIcon = () => (
-  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-    <circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" />
-    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-  </svg>
-);
-
-const HeartIcon = () => (
-  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-  </svg>
-);
-
-const SearchIcon = ({ size = 21 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-    <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
-  </svg>
-);
-
-const UserIcon = ({ size = 21 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-  </svg>
-);
-
 const Nav = ({ isScrolled }: { isScrolled: boolean }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { getCartCount } = useCart();
-  const { isAuthenticated } = useAuth();
+  // Scalar selectors — Nav must not re-render on unrelated user/store changes
+  const cartCount = useAppStore((s) => s.cart.items.reduce((t, i) => t + i.quantity, 0));
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
-  const cartCount = getCartCount();
+  const hamburgerRef = useRef<HTMLButtonElement>(null);
 
   const isHome = location.pathname === '/';
   const scrolled = isScrolled || mobileOpen || !isHome;
@@ -86,6 +62,19 @@ const Nav = ({ isScrolled }: { isScrolled: boolean }) => {
     };
   }, [mobileOpen]);
 
+  // Escape closes the menu, focus returns to the hamburger
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      hamburgerRef.current?.focus();
+    };
+  }, [mobileOpen]);
+
   return (
     <>
       {/* Header */}
@@ -98,11 +87,11 @@ const Nav = ({ isScrolled }: { isScrolled: boolean }) => {
         {/* Announcement strip — always dark, always visible */}
         <div className="border-b border-white/[0.06]">
           <div className="container flex items-center justify-center py-2 gap-6">
-            <span className="text-white/30 text-[10px] tracking-[0.25em] uppercase">Free Shipping Over $200</span>
+            <span className="text-white/50 text-[10px] tracking-[0.25em] uppercase">Free Shipping Over $200</span>
             <span className="w-px h-3 bg-white/10" aria-hidden="true" />
-            <span className="text-white/30 text-[10px] tracking-[0.25em] uppercase">SS 2026 Collection</span>
+            <span className="text-white/50 text-[10px] tracking-[0.25em] uppercase">SS 2026 Collection</span>
             <span className="w-px h-3 bg-white/10 hidden sm:block" aria-hidden="true" />
-            <span className="text-white/30 text-[10px] tracking-[0.25em] uppercase hidden sm:block">30-Day Returns</span>
+            <span className="text-white/50 text-[10px] tracking-[0.25em] uppercase hidden sm:block">30-Day Returns</span>
           </div>
         </div>
 
@@ -114,13 +103,10 @@ const Nav = ({ isScrolled }: { isScrolled: boolean }) => {
             <button
               onClick={() => navigate('/')}
               className="flex-shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
-              aria-label="HORLOGÉS home"
+              aria-label="HORLOGÉ home"
             >
-              <span
-                className="text-white text-lg font-black tracking-[-0.02em]"
-                style={{ fontFamily: "'DM Serif Display', serif" }}
-              >
-                HORLOGÉS
+              <span className="text-white text-lg font-black tracking-[-0.02em] font-display">
+                HORLOGÉ
               </span>
             </button>
 
@@ -154,7 +140,7 @@ const Nav = ({ isScrolled }: { isScrolled: boolean }) => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search..."
-                    className="h-8 w-32 sm:w-48 px-3 text-xs bg-white/5 border border-white/10 text-white placeholder:text-white/25 focus:outline-none focus:border-white/30 transition-colors"
+                    className="h-8 w-32 sm:w-48 px-3 text-xs bg-white/5 border border-white/10 text-white placeholder:text-white/50 focus:outline-none focus:border-white/30 transition-colors"
                     autoComplete="off"
                     aria-label="Search products"
                     onBlur={() => { if (!searchQuery) setSearchOpen(false); }}
@@ -162,12 +148,10 @@ const Nav = ({ isScrolled }: { isScrolled: boolean }) => {
                   <button
                     type="button"
                     onClick={() => { setSearchOpen(false); setSearchQuery(''); }}
-                    className="w-8 h-8 flex items-center justify-center text-white/30 hover:text-white transition-colors"
+                    className="w-8 h-8 flex items-center justify-center text-white/50 hover:text-white transition-colors"
                     aria-label="Close search"
                   >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
+                    <CloseIcon size={13} />
                   </button>
                 </form>
               ) : (
@@ -211,20 +195,13 @@ const Nav = ({ isScrolled }: { isScrolled: boolean }) => {
 
               {/* Mobile hamburger */}
               <button
+                ref={hamburgerRef}
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className="md:hidden w-10 h-10 flex items-center justify-center text-white/70 hover:text-white transition-colors ml-1"
                 aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={mobileOpen}
               >
-                {mobileOpen ? (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                ) : (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
-                  </svg>
-                )}
+                {mobileOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
               </button>
             </div>
           </div>
@@ -237,6 +214,7 @@ const Nav = ({ isScrolled }: { isScrolled: boolean }) => {
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
+            data-lenis-prevent
           >
             {/* Close button */}
             <button
@@ -244,9 +222,7 @@ const Nav = ({ isScrolled }: { isScrolled: boolean }) => {
               className="absolute top-4 right-4 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white z-10"
               aria-label="Close menu"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              <CloseIcon size={24} />
             </button>
 
             <div className="min-h-screen flex flex-col px-6 py-20">
@@ -258,11 +234,11 @@ const Nav = ({ isScrolled }: { isScrolled: boolean }) => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search products..."
-                  className="w-full h-12 pl-10 pr-4 bg-white/5 border border-white/10 text-white text-base focus:outline-none focus:border-white/30 placeholder:text-white/40"
+                  className="w-full h-12 pl-10 pr-4 bg-white/5 border border-white/10 text-white text-base focus:outline-none focus:border-white/30 placeholder:text-white/50"
                   autoComplete="off"
                   aria-label="Search products"
                 />
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50">
                   <SearchIcon size={18} />
                 </span>
               </form>
@@ -277,12 +253,12 @@ const Nav = ({ isScrolled }: { isScrolled: boolean }) => {
                       }`}
                   >
                     <span
-                      className="font-black leading-none"
-                      style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(2rem, 10vw, 3rem)' }}
+                      className="font-black leading-none font-display"
+                      style={{ fontSize: 'clamp(2rem, 10vw, 3rem)' }}
                     >
                       {link.label}
                     </span>
-                    <span className="text-xs tracking-[0.2em] uppercase text-white/40 mb-2">
+                    <span className="text-xs tracking-[0.2em] uppercase text-white/50 mb-2">
                       0{i + 1}
                     </span>
                   </button>

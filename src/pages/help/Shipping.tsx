@@ -22,7 +22,7 @@ const Shipping = () => (
               <div key={name} className="bg-[#0a0a0a] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                   <p className="text-white font-medium">{name}</p>
-                  <p className="text-white/35 text-xs mt-0.5">{time}</p>
+                  <p className="text-white/50 text-xs mt-0.5">{time}</p>
                   {free && <p className="text-white/50 text-xs mt-1">{free}</p>}
                 </div>
                 <p className="text-white/60 text-sm font-medium flex-shrink-0">{price}</p>
@@ -34,7 +34,7 @@ const Shipping = () => (
 
       <Reveal>
         <DarkSection title="Processing Time" id="processing">
-          <p className="text-white/40 text-sm leading-relaxed">
+          <p className="text-white/50 text-sm leading-relaxed">
             All orders placed before <span className="text-white/70">2:00 PM (CET)</span> on a business day are processed
             and dispatched the same day. Orders placed after 2 PM, on weekends, or public holidays will be
             processed the next business day.
@@ -44,7 +44,7 @@ const Shipping = () => (
 
       <Reveal>
         <DarkSection title="Tracking" id="tracking">
-          <p className="text-white/40 text-sm leading-relaxed">
+          <p className="text-white/50 text-sm leading-relaxed">
             Once your order ships, you'll receive an email with a tracking number. You can also track at any time from the{' '}
             <Link to="/help/track" className="text-white/70 hover:text-white transition-colors border-b border-white/20">Track Order</Link> page.
           </p>
@@ -53,7 +53,7 @@ const Shipping = () => (
 
       <Reveal>
         <DarkSection title="International Shipping" id="international">
-          <p className="text-white/40 text-sm leading-relaxed">
+          <p className="text-white/50 text-sm leading-relaxed">
             We ship to over 40 countries. International orders may be subject to customs duties and taxes
             which are the responsibility of the recipient. All international shipments are fully insured.
           </p>

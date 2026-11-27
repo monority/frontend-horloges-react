@@ -32,12 +32,12 @@ export const DarkPage = ({
             transition={{ duration: 0.5 }}
           >
             <span className="w-5 h-px bg-white/30" aria-hidden="true" />
-            <span className="text-white/30 text-[11px] tracking-[0.25em] uppercase">{label}</span>
+            <span className="text-white/50 text-[11px] tracking-[0.25em] uppercase">{label}</span>
           </motion.div>
         )}
         <motion.h1
-          className="text-white leading-tight"
-          style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(2.5rem, 6vw, 4.5rem)', lineHeight: 0.95 }}
+          className="text-white leading-tight font-display"
+          style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)', lineHeight: 0.95 }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.05 }}
@@ -46,7 +46,7 @@ export const DarkPage = ({
         </motion.h1>
         {subtitle && (
           <motion.p
-            className="text-white/35 text-sm mt-4 max-w-xl leading-relaxed"
+            className="text-white/50 text-sm mt-4 max-w-xl leading-relaxed"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
@@ -64,20 +64,13 @@ export const DarkPage = ({
   </div>
 );
 
-/** Dark card block */
-export const DarkCard = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
-  <div className={`border border-white/[0.06] p-6 bg-[#0d0d0d] ${className}`}>
-    {children}
-  </div>
-);
-
 /** Section heading */
 export const DarkSection = ({ title, id, children }: { title: string; id?: string; children: ReactNode }) => (
   <section aria-labelledby={id}>
     <h2
       id={id}
-      className="text-white mb-6 leading-tight"
-      style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(1.4rem, 3vw, 2rem)' }}
+      className="text-white mb-6 leading-tight font-display"
+      style={{ fontSize: 'clamp(1.4rem, 3vw, 2rem)' }}
     >
       {title}
     </h2>

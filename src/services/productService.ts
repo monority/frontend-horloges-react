@@ -116,5 +116,3 @@ export const productService = {
       .map(normalize);
   },
 };
-
-export default productService;

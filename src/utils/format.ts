@@ -26,12 +26,3 @@ export const formatDate = (dateStr: string): string =>
     month: 'long',
     day: 'numeric',
   }).format(new Date(dateStr));
-
-/**
- * Tronque un texte à une longueur max.
- * @param text
- * @param max
- * @returns
- */
-export const truncate = (text: string, max = 100): string =>
-  text.length > max ? `${text.slice(0, max)}…` : text;

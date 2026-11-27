@@ -32,16 +32,12 @@ const localStorageMock = {
 (globalThis as unknown as { localStorage: typeof localStorageMock }).localStorage = localStorageMock;
 
 // Mock IntersectionObserver
-class MockIntersectionObserver implements IntersectionObserver {
-  readonly root: Element | null = null;
-  readonly rootMargin: string = '';
-  readonly thresholds: ReadonlyArray<number> = [];
-  
+class MockIntersectionObserver {
   constructor(
-    private callback: IntersectionObserverCallback,
-    private options?: IntersectionObserverInit
+    _callback: IntersectionObserverCallback,
+    _options?: IntersectionObserverInit
   ) {}
-  
+
   observe(): void {}
   unobserve(): void {}
   disconnect(): void {}

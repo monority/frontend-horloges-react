@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useProducts } from '../hooks/useProducts';
 import { ProductCard } from '../components/ui/ProductCard';
@@ -6,6 +6,10 @@ import PageMeta from '../components/ui/PageMeta';
 import { ProductGridSkeleton } from '../components/ui/Skeleton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ItemListJsonLd, BreadcrumbJsonLd } from '../components/ui/JsonLd';
+import { CloseIcon } from '../components/ui/icons';
+import type { CategoryFilter } from '../services/productService';
+import { sortProducts, inPriceRange, type SortKey } from '../utils/sortFilter';
+import { FilterGroup, FilterList } from './shop/FilterGroup';
 
 const CATEGORIES = [
   { slug: 'all', label: 'All' },
@@ -15,7 +19,7 @@ const CATEGORIES = [
   { slug: 'sale', label: 'Sale' },
 ];
 
-const SORT_OPTIONS = [
+const SORT_OPTIONS: Array<{ value: SortKey; label: string }> = [
   { value: 'featured', label: 'Featured' },
   { value: 'price-low', label: 'Price ↑' },
   { value: 'price-high', label: 'Price ↓' },
@@ -24,6 +28,7 @@ const SORT_OPTIONS = [
 ];
 
 const MOVEMENTS = ['All', 'Automatic', 'Quartz', 'Mechanical', 'Solar'];
+
 const PRICE_RANGES = [
   { label: 'All Prices', min: 0, max: Infinity },
   { label: 'Under $100', min: 0, max: 100 },
@@ -32,54 +37,14 @@ const PRICE_RANGES = [
   { label: 'Over $1000', min: 1000, max: Infinity },
 ];
 
-// Chevron icon
-const Chevron = ({ open }: { open: boolean }) => (
-  <motion.svg
-    width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
-    animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}
-    className="text-white/30"
-  >
-    <path d="m6 9 6 6 6-6" />
-  </motion.svg>
-);
-
-// Collapsible filter group
-const FilterGroup = ({ title, children }: { title: string; children: React.ReactNode }) => {
-  const [open, setOpen] = useState(true);
-  return (
-    <div className="border-b border-white/[0.06] pb-5 mb-5">
-      <button
-        onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between mb-4 group"
-      >
-        <span className="text-white/30 text-[10px] tracking-[0.25em] uppercase font-semibold group-hover:text-white/50 transition-colors">{title}</span>
-        <Chevron open={open} />
-      </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
-            {children}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-};
-
-import type { CategoryFilter } from '../services/productService';
+const GENDERS = ['All', "Men's", "Women's", 'Unisex'];
 
 const Shop = () => {
   const { category } = useParams();
   const navigate = useNavigate();
   const filter: CategoryFilter = (category as CategoryFilter) || 'all';
 
-  const [sortBy, setSortBy] = useState<'featured' | 'price-low' | 'price-high' | 'rating' | 'newest'>('featured');
+  const [sortBy, setSortBy] = useState<SortKey>('featured');
   const [priceRange, setPriceRange] = useState(0);
   const [movement, setMovement] = useState('All');
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -88,20 +53,12 @@ const Shop = () => {
 
   const filteredProducts = useMemo(() => {
     const range = PRICE_RANGES[priceRange];
-    let result = products.filter((p) => {
-      if (p.price < range.min || p.price >= range.max) return false;
+    const result = products.filter((p) => {
+      if (!inPriceRange(p, range.min, range.max)) return false;
       if (movement !== 'All' && p.movement !== movement) return false;
       return true;
     });
-    return result.sort((a, b) => {
-      switch (sortBy) {
-        case 'price-low': return a.price - b.price;
-        case 'price-high': return b.price - a.price;
-        case 'rating': return (b.rating || 0) - (a.rating || 0);
-        case 'newest': return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
-        default: return 0;
-      }
-    });
+    return sortProducts(result, sortBy);
   }, [products, sortBy, priceRange, movement]);
 
   const activeFilters = useMemo(() => {
@@ -117,14 +74,40 @@ const Shop = () => {
     setSortBy('featured');
   }, []);
 
+  // Mobile drawer: lock body scroll + close on Escape
+  useEffect(() => {
+    if (!filtersOpen) return;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFiltersOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [filtersOpen]);
+
   const categoryLabel = filter === 'all' ? 'All Timepieces'
     : CATEGORIES.find(c => c.slug === filter)?.label + ' Watches' || filter;
+
+  // Shared filter controls — rendered in the desktop sidebar and mobile drawer
+  const filterControls = (
+    <>
+      <FilterGroup title="Price Range">
+        <FilterList options={PRICE_RANGES.map((r) => r.label)} value={PRICE_RANGES[priceRange].label} onChange={(label) => setPriceRange(PRICE_RANGES.findIndex((r) => r.label === label))} />
+      </FilterGroup>
+      <FilterGroup title="Movement">
+        <FilterList options={MOVEMENTS} value={movement} onChange={setMovement} />
+      </FilterGroup>
+    </>
+  );
 
   return (
     <>
       <PageMeta
         title={categoryLabel}
-        description={`Shop ${filteredProducts.length}+ ${categoryLabel.toLowerCase()} at HORLOGÉS. Authenticated luxury timepieces, free shipping over $200.`}
+        description={`Shop ${filteredProducts.length}+ ${categoryLabel.toLowerCase()} at HORLOGÉ. Authenticated luxury timepieces, free shipping over $200.`}
         canonical={filter === 'all' ? '/shop' : `/shop/${filter}`}
       />
       {!loading && filteredProducts.length > 0 && (
@@ -143,22 +126,19 @@ const Shop = () => {
         <div className="border-b border-white/[0.06] py-14">
           <div className="container">
             <div className="flex items-center gap-2 mb-5 text-[11px] tracking-[0.2em] uppercase">
-              <Link to="/" className="text-white/25 hover:text-white transition-colors">Home</Link>
+              <Link to="/" className="text-white/50 hover:text-white transition-colors">Home</Link>
               <span className="text-white/10">/</span>
-              <span className="text-white/40">Shop</span>
+              <span className="text-white/50">Shop</span>
               {filter !== 'all' && <>
                 <span className="text-white/10">/</span>
-                <span className="text-white/40">{categoryLabel}</span>
+                <span className="text-white/50">{categoryLabel}</span>
               </>}
             </div>
             <div className="flex items-end justify-between gap-4">
-              <h1
-                className="text-white leading-none"
-                style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(2.2rem, 5vw, 4rem)' }}
-              >
+              <h1 className="text-white leading-none font-display" style={{ fontSize: 'clamp(2.2rem, 5vw, 4rem)' }}>
                 {categoryLabel}
               </h1>
-              <p className="text-white/25 text-xs tracking-widest uppercase pb-1">
+              <p className="text-white/50 text-xs tracking-widest uppercase pb-1">
                 {loading ? '—' : `${filteredProducts.length} pieces`}
               </p>
             </div>
@@ -175,7 +155,7 @@ const Shop = () => {
                   <button
                     key={c.slug}
                     onClick={() => navigate(c.slug === 'all' ? '/shop' : `/shop/${c.slug}`)}
-                    className={`px-4 h-12 text-[11px] font-semibold tracking-[0.15em] uppercase whitespace-nowrap transition-colors border-b-2 ${filter === c.slug ? 'text-white border-white' : 'text-white/30 border-transparent hover:text-white/60'
+                    className={`px-4 h-12 text-[11px] font-semibold tracking-[0.15em] uppercase whitespace-nowrap transition-colors border-b-2 ${filter === c.slug ? 'text-white border-white' : 'text-white/50 border-transparent hover:text-white/60'
                       }`}
                   >
                     {c.label}
@@ -186,16 +166,16 @@ const Shop = () => {
               <div className="flex items-center gap-4 flex-shrink-0">
                 {/* Active filter badge */}
                 {activeFilters > 0 && (
-                  <button onClick={clearFilters} className="text-white/40 text-[10px] tracking-widest uppercase hover:text-white transition-colors flex items-center gap-1.5">
+                  <button onClick={clearFilters} className="text-white/50 text-[10px] tracking-widest uppercase hover:text-white transition-colors flex items-center gap-1.5">
                     Clear ({activeFilters})
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                    <CloseIcon size={10} strokeWidth={2.5} />
                   </button>
                 )}
 
                 {/* Mobile filter toggle */}
                 <button
                   onClick={() => setFiltersOpen(!filtersOpen)}
-                  className="lg:hidden flex items-center gap-1.5 text-white/40 text-[11px] tracking-[0.15em] uppercase hover:text-white transition-colors"
+                  className="lg:hidden flex items-center gap-1.5 text-white/50 text-[11px] tracking-[0.15em] uppercase hover:text-white transition-colors"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="4" y1="6" x2="20" y2="6" /><line x1="8" y1="12" x2="16" y2="12" /><line x1="11" y1="18" x2="13" y2="18" /></svg>
                   Filters {activeFilters > 0 && `(${activeFilters})`}
@@ -204,8 +184,8 @@ const Shop = () => {
                 {/* Sort */}
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-transparent text-white/40 text-[11px] tracking-[0.15em] uppercase focus:outline-none cursor-pointer hover:text-white transition-colors"
+                  onChange={(e) => setSortBy(e.target.value as SortKey)}
+                  className="bg-transparent text-white/50 text-[11px] tracking-[0.15em] uppercase focus:outline-none cursor-pointer hover:text-white transition-colors"
                   aria-label="Sort"
                 >
                   {SORT_OPTIONS.map((o) => (
@@ -223,62 +203,20 @@ const Shop = () => {
 
             {/* ── Sidebar filters (desktop) ─────────────────────────────── */}
             <aside className="hidden lg:block w-52 flex-shrink-0 pt-1" aria-label="Filters">
-
-              <FilterGroup title="Price Range">
-                <div className="space-y-1">
-                  {PRICE_RANGES.map((r, i) => (
-                    <button
-                      key={r.label}
-                      onClick={() => setPriceRange(i)}
-                      className={`w-full text-left text-sm py-1.5 transition-colors flex items-center justify-between ${priceRange === i ? 'text-white' : 'text-white/35 hover:text-white/60'
-                        }`}
-                    >
-                      {r.label}
-                      {priceRange === i && <span className="w-1 h-1 rounded-full bg-white" />}
-                    </button>
-                  ))}
-                </div>
-              </FilterGroup>
-
-              <FilterGroup title="Movement">
-                <div className="space-y-1">
-                  {MOVEMENTS.map((m) => (
-                    <button
-                      key={m}
-                      onClick={() => setMovement(m)}
-                      className={`w-full text-left text-sm py-1.5 transition-colors flex items-center justify-between ${movement === m ? 'text-white' : 'text-white/35 hover:text-white/60'
-                        }`}
-                    >
-                      {m}
-                      {movement === m && <span className="w-1 h-1 rounded-full bg-white" />}
-                    </button>
-                  ))}
-                </div>
-              </FilterGroup>
+              {filterControls}
 
               <FilterGroup title="Gender">
-                <div className="space-y-1">
-                  {["All", "Men's", "Women's", "Unisex"].map((g) => (
-                    <button
-                      key={g}
-                      onClick={() => navigate(g === 'All' ? '/shop' : g === "Men's" ? '/shop/men' : g === "Women's" ? '/shop/women' : '/shop')}
-                      className={`w-full text-left text-sm py-1.5 transition-colors flex items-center justify-between ${(g === 'All' && filter === 'all') || (g === "Men's" && filter === 'men') || (g === "Women's" && filter === 'women')
-                        ? 'text-white' : 'text-white/35 hover:text-white/60'
-                        }`}
-                    >
-                      {g}
-                      {((g === 'All' && filter === 'all') || (g === "Men's" && filter === 'men') || (g === "Women's" && filter === 'women')) && (
-                        <span className="w-1 h-1 rounded-full bg-white" />
-                      )}
-                    </button>
-                  ))}
-                </div>
+                <FilterList
+                  options={GENDERS}
+                  value={filter === 'men' ? "Men's" : filter === 'women' ? "Women's" : 'All'}
+                  onChange={(g) => navigate(g === "Men's" ? '/shop/men' : g === "Women's" ? '/shop/women' : '/shop')}
+                />
               </FilterGroup>
 
               {activeFilters > 0 && (
                 <button
                   onClick={clearFilters}
-                  className="text-white/25 text-xs tracking-widest uppercase hover:text-white transition-colors mt-2"
+                  className="text-white/50 text-xs tracking-widest uppercase hover:text-white transition-colors mt-2"
                 >
                   Clear all filters
                 </button>
@@ -294,44 +232,30 @@ const Shop = () => {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                 >
-                  <div className="absolute inset-0 bg-black/60" onClick={() => setFiltersOpen(false)} />
+                  <div className="absolute inset-0 bg-black/60" onClick={() => setFiltersOpen(false)} aria-hidden="true" />
                   <motion.div
                     className="relative ml-auto w-72 bg-[#0d0d0d] h-full overflow-y-auto p-6"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Product filters"
+                    data-lenis-prevent
                     initial={{ x: '100%' }}
                     animate={{ x: 0 }}
                     exit={{ x: '100%' }}
                     transition={{ type: 'tween', duration: 0.25 }}
                   >
                     <div className="flex items-center justify-between mb-8">
-                      <p className="text-white/30 text-[10px] tracking-[0.25em] uppercase">Filters</p>
-                      <button onClick={() => setFiltersOpen(false)} className="text-white/30 hover:text-white transition-colors">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                      <p className="text-white/50 text-[10px] tracking-[0.25em] uppercase">Filters</p>
+                      <button onClick={() => setFiltersOpen(false)} className="text-white/50 hover:text-white transition-colors">
+                        <CloseIcon size={16} strokeWidth={1.5} />
                       </button>
                     </div>
 
-                    <FilterGroup title="Price Range">
-                      <div className="space-y-1">
-                        {PRICE_RANGES.map((r, i) => (
-                          <button key={r.label} onClick={() => setPriceRange(i)} className={`w-full text-left text-sm py-2 transition-colors ${priceRange === i ? 'text-white' : 'text-white/35'}`}>
-                            {r.label}
-                          </button>
-                        ))}
-                      </div>
-                    </FilterGroup>
-
-                    <FilterGroup title="Movement">
-                      <div className="space-y-1">
-                        {MOVEMENTS.map((m) => (
-                          <button key={m} onClick={() => setMovement(m)} className={`w-full text-left text-sm py-2 transition-colors ${movement === m ? 'text-white' : 'text-white/35'}`}>
-                            {m}
-                          </button>
-                        ))}
-                      </div>
-                    </FilterGroup>
+                    {filterControls}
 
                     <button
                       onClick={() => { setFiltersOpen(false); clearFilters(); }}
-                      className="w-full mt-6 py-3 border border-white/10 text-white/40 text-xs tracking-[0.2em] uppercase hover:text-white hover:border-white/30 transition-colors"
+                      className="w-full mt-6 py-3 border border-white/10 text-white/50 text-xs tracking-[0.2em] uppercase hover:text-white hover:border-white/30 transition-colors"
                     >
                       Clear All
                     </button>
@@ -351,10 +275,10 @@ const Shop = () => {
               {loading ? (
                 <ProductGridSkeleton count={8} />
               ) : error ? (
-                <p className="text-white/30 text-center py-24" role="alert">Error loading products</p>
+                <p className="text-white/50 text-center py-24" role="alert">Error loading products</p>
               ) : filteredProducts.length === 0 ? (
                 <div className="text-center py-24">
-                  <p className="text-white/20 text-sm tracking-widest uppercase mb-6">No products match your filters</p>
+                  <p className="text-white/50 text-sm tracking-widest uppercase mb-6">No products match your filters</p>
                   <button onClick={clearFilters} className="text-white text-xs tracking-[0.2em] uppercase border-b border-white/20 pb-0.5 hover:border-white transition-colors">
                     Clear Filters
                   </button>

@@ -3,16 +3,16 @@ import { DarkPage, DarkSection } from '../components/ui/DarkPage';
 import { Reveal, RevealGroup, RevealItem } from '../components/ui/Reveal';
 
 const COVERAGE = [
-  { outlet: 'Hodinkee', quote: 'HORLOGÉS is redefining the European watch retail experience.', date: 'March 2025' },
+  { outlet: 'Hodinkee', quote: 'HORLOGÉ is redefining the European watch retail experience.', date: 'March 2025' },
   { outlet: 'WatchPro', quote: 'A curated approach that every serious collector will appreciate.', date: 'January 2025' },
   { outlet: 'GQ France', quote: 'The go-to destination for premium timepieces in Paris.', date: 'November 2024' },
-  { outlet: 'Business of Fashion', quote: 'HORLOGÉS shows how community-first retail wins in luxury.', date: 'September 2024' },
+  { outlet: 'Business of Fashion', quote: 'HORLOGÉ shows how community-first retail wins in luxury.', date: 'September 2024' },
 ];
 
 const Press = () => (
   <div className="min-h-screen bg-[#0a0a0a]">
-    <PageMeta title="Press & Media" description="What the world is saying about HORLOGÉS. Press coverage, media kit, and contact." canonical="/press" />
-    <DarkPage title="Press & Media" subtitle="What the world is saying about HORLOGÉS." label="Media">
+    <PageMeta title="Press & Media" description="What the world is saying about HORLOGÉ. Press coverage, media kit, and contact." canonical="/press" />
+    <DarkPage title="Press & Media" subtitle="What the world is saying about HORLOGÉ." label="Media">
 
       <Reveal>
         <DarkSection title="In the News" id="coverage">
@@ -20,11 +20,11 @@ const Press = () => (
             {COVERAGE.map(({ outlet, quote, date }) => (
               <RevealItem key={outlet}>
                 <div className="bg-[#0a0a0a] p-8">
-                  <p className="text-white/25 text-[10px] tracking-[0.25em] uppercase mb-4">{outlet}</p>
-                  <blockquote className="text-white text-base leading-relaxed mb-4" style={{ fontFamily: "'DM Serif Display', serif" }}>
+                  <p className="text-white/50 text-[10px] tracking-[0.25em] uppercase mb-4">{outlet}</p>
+                  <blockquote className="text-white text-base leading-relaxed mb-4 font-display">
                     "{quote}"
                   </blockquote>
-                  <p className="text-white/25 text-xs">{date}</p>
+                  <p className="text-white/50 text-xs">{date}</p>
                 </div>
               </RevealItem>
             ))}
@@ -34,7 +34,7 @@ const Press = () => (
 
       <Reveal>
         <DarkSection title="Press Kit" id="kit">
-          <p className="text-white/40 text-sm leading-relaxed mb-6">
+          <p className="text-white/50 text-sm leading-relaxed mb-6">
             Our press kit includes high-resolution logos, brand guidelines, product photography, and founder bios.
           </p>
           <a
@@ -48,9 +48,9 @@ const Press = () => (
 
       <Reveal>
         <div className="border border-white/[0.06] p-8">
-          <p className="text-white/25 text-[10px] tracking-[0.25em] uppercase mb-3">Contact</p>
-          <h3 className="text-white mb-2" style={{ fontFamily: "'DM Serif Display', serif", fontSize: '1.5rem' }}>Media Enquiries</h3>
-          <p className="text-white/40 text-sm mb-4">For interviews, partnerships, or editorial features, reach out to our communications team.</p>
+          <p className="text-white/50 text-[10px] tracking-[0.25em] uppercase mb-3">Contact</p>
+          <h2 className="text-white mb-2 font-display" style={{ fontSize: '1.5rem' }}>Media Enquiries</h2>
+          <p className="text-white/50 text-sm mb-4">For interviews, partnerships, or editorial features, reach out to our communications team.</p>
           <a href="mailto:press@horloge.com" className="text-white/60 text-sm hover:text-white transition-colors">press@horloge.com</a>
         </div>
       </Reveal>

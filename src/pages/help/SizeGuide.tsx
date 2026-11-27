@@ -33,10 +33,10 @@ const SizeGuide = () => (
               { step: '03', title: 'Choose your case size', text: 'Use the table below to find the ideal case diameter for your wrist.' },
             ].map(({ step, title, text }) => (
               <div key={step} className="bg-[#0a0a0a] p-6 flex items-start gap-6">
-                <span className="text-white/15 font-black text-2xl flex-shrink-0" style={{ fontFamily: "'DM Serif Display', serif" }}>{step}</span>
+                <span className="text-white/50 font-black text-2xl flex-shrink-0 font-display">{step}</span>
                 <div>
                   <p className="text-white text-sm font-medium mb-1">{title}</p>
-                  <p className="text-white/35 text-sm">{text}</p>
+                  <p className="text-white/50 text-sm">{text}</p>
                 </div>
               </div>
             ))}
@@ -49,14 +49,14 @@ const SizeGuide = () => (
           <div className="space-y-px bg-white/[0.04]">
             <div className="bg-[#111] grid grid-cols-3 px-6 py-3">
               {['Case Diameter', 'Fit', 'Description'].map((h) => (
-                <span key={h} className="text-white/25 text-[10px] tracking-[0.2em] uppercase">{h}</span>
+                <span key={h} className="text-white/50 text-[10px] tracking-[0.2em] uppercase">{h}</span>
               ))}
             </div>
             {CASE_SIZES.map(({ size, fit, desc }) => (
               <div key={size} className="bg-[#0a0a0a] grid grid-cols-3 px-6 py-4 items-center">
                 <span className="text-white text-sm font-medium">{size}</span>
                 <span className="text-white/50 text-sm">{fit}</span>
-                <span className="text-white/30 text-xs leading-relaxed">{desc}</span>
+                <span className="text-white/50 text-xs leading-relaxed">{desc}</span>
               </div>
             ))}
           </div>
@@ -65,14 +65,14 @@ const SizeGuide = () => (
 
       <Reveal>
         <DarkSection title="Lug Width Guide" id="lug-widths">
-          <p className="text-white/40 text-sm mb-6 leading-relaxed">
+          <p className="text-white/50 text-sm mb-6 leading-relaxed">
             The lug width determines which straps are compatible with your watch. Always match your replacement strap to the original lug width.
           </p>
           <div className="space-y-px bg-white/[0.04]">
             {LUG_WIDTHS.map(({ lug, common }) => (
               <div key={lug} className="bg-[#0a0a0a] flex items-center justify-between px-6 py-4">
                 <span className="text-white text-sm font-medium">{lug}</span>
-                <span className="text-white/35 text-sm">{common}</span>
+                <span className="text-white/50 text-sm">{common}</span>
               </div>
             ))}
           </div>

@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { useCallback, useRef, useEffect } from 'react';
-import { motion, useScroll, useTransform, useMotionValue } from 'framer-motion';
-import { animate } from 'framer-motion/dom';
+import { useCallback, useState } from 'react';
+import { motion } from 'framer-motion';
 import { useFeaturedProducts } from '../hooks/useProducts';
 import { useCategories } from '../hooks/useCategories';
 import { Hero } from '../components/ui/Hero';
@@ -9,8 +8,13 @@ import { ProductCard } from '../components/ui/ProductCard';
 import PageMeta from '../components/ui/PageMeta';
 import { ProductGridSkeleton, CategoryGridSkeleton } from '../components/ui/Skeleton';
 import { Reveal, RevealGroup, RevealItem } from '../components/ui/Reveal';
+import { Stars } from '../components/ui/Stars';
 import useImageFallback from '../hooks/useImageFallback';
 import { OrganizationJsonLd } from '../components/ui/JsonLd';
+import { Counter } from './home/Counter';
+import { Marquee } from './home/Marquee';
+import { ParallaxSection } from './home/ParallaxSection';
+import { SectionHeading } from './home/SectionHeading';
 
 const FEATURES = [
   { num: '01', title: 'Free Express Shipping', desc: 'Every order delivered within 24–48 hours, fully insured and free over $200.' },
@@ -25,75 +29,13 @@ const TESTIMONIALS = [
   { name: 'James C.', role: 'Horology Enthusiast', text: 'Rare references at fair prices. The authentication process gives me complete confidence.', rating: 5 },
 ];
 
-const MARQUEE_ITEMS = ['HORLOGÉS', 'LUXURY TIMEPIECES', 'SS 2026', 'EXCLUSIVE DROPS', 'FREE SHIPPING', 'AUTHENTICATED'];
-
-// Animated counter
-const Counter = ({ value, suffix = '' }: { value: number; suffix?: string }) => {
-  const ref = useRef<HTMLSpanElement>(null);
-  const motionVal = useMotionValue(0);
-  const rounded = useTransform(motionVal, (v: number) => Math.round(v).toLocaleString() + suffix);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-
-      animate(motionVal, value, { duration: 1.8, ease: [0.25, 0.1, 0.25, 1] });
-      observer.disconnect();
-    }, { threshold: 0.5 });
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, [value, motionVal]);
-
-  return <motion.span ref={ref}>{rounded}</motion.span>;
-};
-
-const SectionLabel = ({ children, light = false }: { children: string; light?: boolean }) => (
-  <div className="flex items-center gap-3 mb-6">
-    <span className={`w-6 h-px ${light ? 'bg-black/30' : 'bg-white/30'}`} aria-hidden="true" />
-    <span className={`text-[11px] font-semibold tracking-[0.25em] uppercase ${light ? 'text-black/40' : 'text-white/40'}`}>{children}</span>
-  </div>
-);
-
-// Infinite horizontal marquee using CSS
-const Marquee = ({ items, speed = 30, reverse = false }: { items: string[]; speed?: number; reverse?: boolean }) => (
-  <div className="overflow-hidden py-5 border-y border-white/[0.06]" aria-hidden="true">
-    <div
-      className="flex gap-12 whitespace-nowrap"
-      style={{
-        animation: `${reverse ? 'marquee-reverse' : 'marquee'} ${speed}s linear infinite`,
-      }}
-    >
-      {[...items, ...items, ...items, ...items].map((item, i) => (
-        <span key={i} className="text-white/20 text-[11px] tracking-[0.3em] uppercase font-semibold flex items-center gap-12 flex-shrink-0">
-          {item}
-          <span className="w-1.5 h-1.5 rounded-full bg-white/10 inline-block" />
-        </span>
-      ))}
-    </div>
-  </div>
-);
-
-// Parallax section wrapper
-const ParallaxSection = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], ['4%', '-4%']);
-  return (
-    <div ref={ref} className={`relative overflow-hidden ${className}`}>
-      <motion.div style={{ y }}>{children}</motion.div>
-    </div>
-  );
-};
+const MARQUEE_ITEMS = ['HORLOGÉ', 'LUXURY TIMEPIECES', 'SS 2026', 'EXCLUSIVE DROPS', 'FREE SHIPPING', 'AUTHENTICATED'];
 
 const Home = () => {
   const navigate = useNavigate();
   const { products: featuredProducts, loading: productsLoading, error: productsError } = useFeaturedProducts();
   const { categories, loading: categoriesLoading, error: categoriesError } = useCategories();
+  const [subscribed, setSubscribed] = useState(false);
   const goShop = useCallback(() => navigate('/shop'), [navigate]);
   const goNew = useCallback(() => navigate('/shop/new'), [navigate]);
   const handleImgError = useImageFallback();
@@ -101,7 +43,7 @@ const Home = () => {
   return (
     <div className="relative bg-[#0a0a0a]">
       <PageMeta
-        description="Curated luxury timepieces for the modern collector. Shop exclusive watch drops at HORLOGÉS — authenticated, insured, delivered."
+        description="Curated luxury timepieces for the modern collector. Shop exclusive watch drops at HORLOGÉ — authenticated, insured, delivered."
         canonical="/"
       />
       <OrganizationJsonLd />
@@ -122,10 +64,10 @@ const Home = () => {
             ].map(({ value, suffix, label }) => (
               <Reveal key={label}>
                 <div className="bg-[#0a0a0a] px-8 py-10 text-center">
-                  <p className="text-white text-3xl font-bold mb-1" style={{ fontFamily: "'DM Serif Display', serif" }}>
+                  <p className="text-white text-3xl font-bold mb-1 font-display">
                     <Counter value={value} suffix={suffix} />
                   </p>
-                  <p className="text-white/30 text-[10px] tracking-[0.25em] uppercase">{label}</p>
+                  <p className="text-white/50 text-[10px] tracking-[0.25em] uppercase">{label}</p>
                 </div>
               </Reveal>
             ))}
@@ -136,34 +78,17 @@ const Home = () => {
       {/* ── Featured Products ─────────────────────────────────────────────── */}
       <section className="content-section py-24 md:py-32 bg-[#0a0a0a]" aria-labelledby="featured-title">
         <div className="container">
-          <div className="flex items-end justify-between mb-14">
-            <Reveal>
-              <div>
-                <SectionLabel>Curated Selection</SectionLabel>
-                <h2
-                  id="featured-title"
-                  className="text-white leading-tight"
-                  style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
-                >
-                  Featured Timepieces
-                </h2>
-              </div>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <button
-                onClick={goShop}
-                className="hidden sm:flex items-center gap-2 text-white/30 text-xs tracking-[0.2em] uppercase font-medium hover:text-white transition-colors border-b border-transparent hover:border-white/30 pb-0.5"
-              >
-                View All
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-              </button>
-            </Reveal>
-          </div>
+          <SectionHeading
+            label="Curated Selection"
+            title="Featured Timepieces"
+            titleId="featured-title"
+            action={{ label: 'View All', onClick: goShop }}
+          />
 
           {productsLoading ? (
             <ProductGridSkeleton count={8} />
           ) : productsError ? (
-            <p className="text-white/30 text-center py-12" role="alert">Error loading products</p>
+            <p className="text-white/50 text-center py-12" role="alert">Error loading products</p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.04]">
               {featuredProducts.slice(0, 8).map((product) => (
@@ -175,7 +100,7 @@ const Home = () => {
           )}
 
           <div className="mt-8 sm:hidden">
-            <button onClick={goShop} className="w-full py-4 border border-white/10 text-white/40 text-xs tracking-[0.2em] uppercase hover:text-white hover:border-white/30 transition-colors">
+            <button onClick={goShop} className="w-full py-4 border border-white/10 text-white/50 text-xs tracking-[0.2em] uppercase hover:text-white hover:border-white/30 transition-colors">
               View All Products
             </button>
           </div>
@@ -188,29 +113,12 @@ const Home = () => {
       {/* ── Most Wanted ───────────────────────────────────────────────────── */}
       <section className="content-section py-24 md:py-32 bg-[#0d0d0d]" aria-labelledby="most-wanted-title">
         <div className="container">
-          <div className="flex items-end justify-between mb-14">
-            <Reveal>
-              <div>
-                <SectionLabel>Top Rated</SectionLabel>
-                <h2
-                  id="most-wanted-title"
-                  className="text-white leading-tight"
-                  style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
-                >
-                  Most Wanted
-                </h2>
-              </div>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <button
-                onClick={() => navigate('/shop')}
-                className="hidden sm:flex items-center gap-2 text-white/30 text-xs tracking-[0.2em] uppercase hover:text-white transition-colors border-b border-transparent hover:border-white/30 pb-0.5"
-              >
-                View All
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-              </button>
-            </Reveal>
-          </div>
+          <SectionHeading
+            label="Top Rated"
+            title="Most Wanted"
+            titleId="most-wanted-title"
+            action={{ label: 'View All', onClick: goShop }}
+          />
 
           {productsLoading ? (
             <ProductGridSkeleton count={4} />
@@ -232,21 +140,16 @@ const Home = () => {
       {/* ── Categories ────────────────────────────────────────────────────── */}
       <section className="py-24 md:py-32 bg-[#0d0d0d]" aria-labelledby="categories-title">
         <div className="container">
-          <Reveal className="mb-14">
-            <SectionLabel>Browse</SectionLabel>
-            <h2
-              id="categories-title"
-              className="text-white leading-tight"
-              style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
-            >
-              Shop by Category
-            </h2>
-          </Reveal>
+          <SectionHeading
+            label="Browse"
+            title="Shop by Category"
+            titleId="categories-title"
+          />
 
           {categoriesLoading ? (
             <CategoryGridSkeleton count={4} />
           ) : categoriesError ? (
-            <p className="text-white/30 text-center py-12" role="alert">Error loading categories</p>
+            <p className="text-white/50 text-center py-12" role="alert">Error loading categories</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.04]">
               {categories.map((category, i) => (
@@ -254,8 +157,7 @@ const Home = () => {
                   key={category.id}
                   className="group relative overflow-hidden bg-[#0d0d0d] aspect-[3/4] text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
                   onClick={() => navigate(`/shop/${category.slug}`)}
-                  aria-label={`Shop ${category.name}`}
-                  initial={{ opacity: 0, y: 30 }}
+                                    initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-40px' }}
                   transition={{ duration: 0.55, delay: i * 0.08, ease: [0.25, 0.1, 0.25, 1] }}
@@ -271,12 +173,12 @@ const Home = () => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-6">
-                    <p className="text-white/40 text-[10px] tracking-[0.25em] uppercase mb-1">{category.count} Products</p>
-                    <h3 className="text-white text-2xl font-black" style={{ fontFamily: "'DM Serif Display', serif" }}>
+                    <p className="text-white/50 text-[10px] tracking-[0.25em] uppercase mb-1">{category.count} Products</p>
+                    <h3 className="text-white text-2xl font-black font-display">
                       {category.name}
                     </h3>
                     <motion.div
-                      className="flex items-center gap-2 mt-3 text-white/30 text-xs tracking-widest uppercase overflow-hidden"
+                      className="flex items-center gap-2 mt-3 text-white/50 text-xs tracking-widest uppercase overflow-hidden"
                       initial={{ width: 0, opacity: 0 }}
                       whileHover={{ width: 'auto', opacity: 1 }}
                       transition={{ duration: 0.3 }}
@@ -301,13 +203,10 @@ const Home = () => {
           }}
         >
           <Reveal className="text-center px-6">
-            <p className="text-white/20 text-[11px] tracking-[0.3em] uppercase mb-4">The HORLOGÉS Promise</p>
-            <h2
-              className="text-white max-w-3xl mx-auto leading-tight"
-              style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(2rem, 6vw, 5rem)' }}
-            >
+            <p className="text-white/50 text-[11px] tracking-[0.3em] uppercase mb-4">The HORLOGÉ Promise</p>
+            <h2 className="text-white max-w-3xl mx-auto leading-tight font-display" style={{ fontSize: 'clamp(2rem, 6vw, 5rem)' }}>
               Every second counts.<br />
-              <em className="text-white/40 not-italic">Make it yours.</em>
+              <em className="text-white/50 not-italic">Make it yours.</em>
             </h2>
             <motion.button
               onClick={goShop}
@@ -324,16 +223,11 @@ const Home = () => {
       {/* ── Why Us ────────────────────────────────────────────────────────── */}
       <section className="content-section py-24 md:py-32 bg-[#0a0a0a] border-t border-white/[0.04]" aria-labelledby="features-title">
         <div className="container">
-          <Reveal className="mb-14">
-            <SectionLabel>Why HORLOGÉS</SectionLabel>
-            <h2
-              id="features-title"
-              className="text-white leading-tight"
-              style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
-            >
-              Built Different
-            </h2>
-          </Reveal>
+          <SectionHeading
+            label="Why HORLOGÉ"
+            title="Built Different"
+            titleId="features-title"
+          />
 
           <RevealGroup className="grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.04]" stagger={0.08}>
             {FEATURES.map((f) => (
@@ -343,9 +237,10 @@ const Home = () => {
                   whileHover={{ backgroundColor: 'rgba(255,255,255,0.03)' }}
                   transition={{ duration: 0.3 }}
                 >
-                  <p className="text-white/10 text-5xl font-black mb-6" style={{ fontFamily: "'DM Serif Display', serif" }}>{f.num}</p>
+                  {/* Large decorative numeral — 48px passes the 3:1 large-text threshold */}
+                  <p className="text-white/35 text-5xl font-black mb-6 font-display" aria-hidden="true">{f.num}</p>
                   <h3 className="text-white text-base font-semibold mb-3">{f.title}</h3>
-                  <p className="text-white/35 text-sm leading-relaxed">{f.desc}</p>
+                  <p className="text-white/50 text-sm leading-relaxed">{f.desc}</p>
                 </motion.div>
               </RevealItem>
             ))}
@@ -356,32 +251,21 @@ const Home = () => {
       {/* ── Testimonials ──────────────────────────────────────────────────── */}
       <section className="content-section py-24 md:py-32 bg-[#0d0d0d]" aria-labelledby="testimonials-title">
         <div className="container">
-          <Reveal className="mb-14">
-            <SectionLabel>Social Proof</SectionLabel>
-            <h2
-              id="testimonials-title"
-              className="text-white leading-tight"
-              style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
-            >
-              What They Say
-            </h2>
-          </Reveal>
+          <SectionHeading
+            label="Social Proof"
+            title="What They Say"
+            titleId="testimonials-title"
+          />
 
           <RevealGroup className="grid md:grid-cols-3 gap-px bg-white/[0.04]" stagger={0.1}>
             {TESTIMONIALS.map((t) => (
               <RevealItem key={t.name}>
                 <div className="bg-[#0d0d0d] p-8 flex flex-col gap-6 h-full">
-                  <div className="flex gap-1" aria-label={`${t.rating} out of 5 stars`}>
-                    {[...Array(t.rating)].map((_, i) => (
-                      <svg key={i} width="11" height="11" viewBox="0 0 24 24" fill="currentColor" className="text-white/50" aria-hidden="true">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                      </svg>
-                    ))}
-                  </div>
+                  <Stars rating={t.rating} className="text-white/50" />
                   <p className="text-white/50 text-sm leading-relaxed flex-1">"{t.text}"</p>
                   <div className="border-t border-white/[0.06] pt-4">
                     <p className="text-white text-sm font-semibold">{t.name}</p>
-                    <p className="text-white/25 text-xs tracking-widest uppercase mt-0.5">{t.role}</p>
+                    <p className="text-white/50 text-xs tracking-widest uppercase mt-0.5">{t.role}</p>
                   </div>
                 </div>
               </RevealItem>
@@ -394,28 +278,37 @@ const Home = () => {
       <section className="py-24 md:py-32 bg-white" aria-labelledby="newsletter-title">
         <div className="container">
           <Reveal className="max-w-2xl mx-auto text-center">
-            <SectionLabel light>Stay in the loop</SectionLabel>
+            <div className="flex items-center justify-center gap-3 mb-6">
+              <span className="w-6 h-px bg-black/30" aria-hidden="true" />
+              <span className="text-[11px] font-semibold tracking-[0.25em] uppercase text-black/60">Stay in the loop</span>
+              <span className="w-6 h-px bg-black/30" aria-hidden="true" />
+            </div>
             <h2
               id="newsletter-title"
-              className="text-[#0a0a0a] mb-4 leading-tight"
-              style={{ fontFamily: "'DM Serif Display', serif", fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
+              className="text-[#0a0a0a] mb-4 leading-tight font-display"
+              style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
             >
               Join the Inner Circle
             </h2>
-            <p className="text-black/40 text-sm leading-relaxed mb-10 max-w-md mx-auto">
+            <p className="text-black/60 text-sm leading-relaxed mb-10 max-w-md mx-auto">
               Get early access to exclusive drops, special offers, and members-only deals.
             </p>
             <form
               className="flex gap-0 max-w-md mx-auto border border-black/10"
-              onSubmit={(e) => e.preventDefault()}
+              onSubmit={(e) => {
+                e.preventDefault();
+                // Demo only — no newsletter backend
+                setSubscribed(true);
+              }}
               aria-label="Newsletter subscription"
             >
               <input
                 type="email"
                 placeholder="Your email address"
-                className="flex-1 px-5 py-4 text-sm bg-transparent text-[#0a0a0a] placeholder:text-black/25 focus:outline-none"
+                className="flex-1 px-5 py-4 text-sm bg-transparent text-[#0a0a0a] placeholder:text-black/60 focus:outline-none"
                 autoComplete="email"
                 aria-label="Email address"
+                required
               />
               <motion.button
                 type="submit"
@@ -426,7 +319,13 @@ const Home = () => {
                 Subscribe
               </motion.button>
             </form>
-            <p className="text-xs text-black/25 mt-4 tracking-wide">No spam. Unsubscribe anytime.</p>
+            {subscribed ? (
+              <p role="status" className="text-sm text-black/80 mt-4 tracking-wide font-medium">
+                ✓ You're on the list — welcome to the Inner Circle.
+              </p>
+            ) : (
+              <p className="text-xs text-black/60 mt-4 tracking-wide">No spam. Unsubscribe anytime.</p>
+            )}
           </Reveal>
         </div>
       </section>

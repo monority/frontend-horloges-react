@@ -5,16 +5,11 @@ import Footer from './Footer';
 import Toast from '../ui/Toast';
 import { PageTransition } from '../ui/PageTransition';
 
-// Session guard — no-op (Firebase removed)
-const useSessionGuard = () => {};
-
 // ── Layout ────────────────────────────────────────────────────────────────────
 const Layout = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
   const isHome = location.pathname === '/';
-
-  useSessionGuard();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -28,6 +23,12 @@ const Layout = () => {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#0a0a0a' }}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:bg-white focus:text-[#0a0a0a] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:tracking-widest focus:uppercase"
+      >
+        Skip to content
+      </a>
       <Nav isScrolled={isScrolled} />
       <main className="flex-1" id="main-content">
         {!isHome && <div className="h-[86px]" aria-hidden="true" />}

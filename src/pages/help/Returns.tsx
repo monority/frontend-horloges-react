@@ -15,8 +15,8 @@ const Returns = () => (
         ].map(({ title, text }) => (
           <RevealItem key={title}>
             <div className="bg-[#0a0a0a] p-8 text-center">
-              <p className="text-white font-bold text-xl mb-2" style={{ fontFamily: "'DM Serif Display', serif" }}>{title}</p>
-              <p className="text-white/40 text-sm leading-relaxed">{text}</p>
+              <p className="text-white font-bold text-xl mb-2 font-display">{title}</p>
+              <p className="text-white/50 text-sm leading-relaxed">{text}</p>
             </div>
           </RevealItem>
         ))}
@@ -50,10 +50,10 @@ const Returns = () => (
               { step: '04', title: 'Get refunded',  text: 'Refund issued to original payment method in 3–5 days.' },
             ].map(({ step, title, text }) => (
               <div key={step} className="bg-[#0a0a0a] p-6 flex items-start gap-6">
-                <span className="text-white/15 font-black text-2xl flex-shrink-0" style={{ fontFamily: "'DM Serif Display', serif" }}>{step}</span>
+                <span className="text-white/50 font-black text-2xl flex-shrink-0 font-display">{step}</span>
                 <div>
                   <p className="text-white text-sm font-medium mb-1">{title}</p>
-                  <p className="text-white/35 text-sm">{text}</p>
+                  <p className="text-white/50 text-sm">{text}</p>
                 </div>
               </div>
             ))}

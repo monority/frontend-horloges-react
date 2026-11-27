@@ -1,39 +1,38 @@
-import { createContext, useContext, useEffect, useRef, ReactNode } from 'react';
-import Lenis from 'lenis';
+import { useEffect, ReactNode } from 'react';
+import type Lenis from 'lenis';
 
-const LenisContext = createContext<Lenis | null>(null);
-export const useLenis = () => useContext(LenisContext);
-
+/**
+ * Smooth scroll as a progressive enhancement: the Lenis library is
+ * dynamically imported after first render, off the critical loading path.
+ */
 export const LenisProvider = ({ children }: { children: ReactNode }) => {
-  const lenisRef = useRef<Lenis | null>(null);
-
   useEffect(() => {
-    const lenis = new Lenis({
-      lerp: 0.1,
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 1,
-      syncTouch: false,
+    let lenis: Lenis | null = null;
+    let raf = 0;
+    let cancelled = false;
+
+    import('lenis').then(({ default: Lenis }) => {
+      if (cancelled) return;
+      lenis = new Lenis({
+        lerp: 0.1,
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 1,
+        syncTouch: false,
+      });
+      const tick = (time: number) => {
+        lenis?.raf(time);
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
     });
 
-    lenisRef.current = lenis;
-
-    let raf: number;
-    const tick = (time: number) => {
-      lenis.raf(time);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
-      lenis.destroy();
+      lenis?.destroy();
     };
   }, []);
 
-  return (
-    <LenisContext.Provider value={lenisRef.current}>
-      {children}
-    </LenisContext.Provider>
-  );
+  return <>{children}</>;
 };

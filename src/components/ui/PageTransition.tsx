@@ -1,20 +1,19 @@
-import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { ReactNode } from 'react';
 
-const variants = {
-  initial: { opacity: 0, y: 18 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.25, 0.1, 0.25, 1] } },
-  exit:    { opacity: 0, y: -10, transition: { duration: 0.25, ease: [0.25, 0.1, 0.25, 1] } },
-};
-
+/**
+ * Page transition — entrance-only, CSS-driven.
+ * The keyed wrapper remounts on navigation and plays `pageEnter`:
+ * no exit animation (the old page unmounts instantly, so the
+ * scroll-to-top in Layout never jumps a visible outgoing page, and
+ * two pages never stack during an overlap — the AnimatePresence
+ * "sync" trap). Keeps framer-motion out of the app shell.
+ */
 export const PageTransition = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation();
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div key={pathname} variants={variants} initial="initial" animate="animate" exit="exit">
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <div key={pathname} className="page-enter">
+      {children}
+    </div>
   );
 };

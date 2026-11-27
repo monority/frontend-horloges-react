@@ -10,7 +10,12 @@
 import { Helmet } from 'react-helmet-async';
 
 const SITE_URL = 'https://horloge.com';
-const SITE_NAME = 'HORLOGÉS';
+const SITE_NAME = 'HORLOGÉ';
+
+// Computed once at module load (not per render) — demo price-validity window
+const PRICE_VALID_UNTIL = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+  .toISOString()
+  .split('T')[0];
 
 // ── Product schema ────────────────────────────────────────────────────────────
 interface ProductSchemaProps {
@@ -50,7 +55,7 @@ export const ProductJsonLd = ({
     ? 'https://schema.org/InStock'
     : 'https://schema.org/OutOfStock';
 
-  const schema: Record<string, any> = {
+  const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name,
@@ -73,9 +78,7 @@ export const ProductJsonLd = ({
         name: SITE_NAME,
       },
       ...(originalPrice && originalPrice > price && {
-        priceValidUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-          .toISOString()
-          .split('T')[0],
+        priceValidUntil: PRICE_VALID_UNTIL,
       }),
     },
     ...(rating && {
@@ -99,7 +102,7 @@ export const ProductJsonLd = ({
 
   return (
     <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
+      <script type="application/ld+json">{JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
     </Helmet>
   );
 };
@@ -140,7 +143,7 @@ export const OrganizationJsonLd = () => {
 
   return (
     <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
+      <script type="application/ld+json">{JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
     </Helmet>
   );
 };
@@ -165,7 +168,7 @@ export const BreadcrumbJsonLd = ({ items }: { items: BreadcrumbItem[] }) => {
 
   return (
     <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
+      <script type="application/ld+json">{JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
     </Helmet>
   );
 };
@@ -201,7 +204,7 @@ export const ItemListJsonLd = ({
 
   return (
     <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
+      <script type="application/ld+json">{JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
     </Helmet>
   );
 };

@@ -32,7 +32,7 @@ const FAQS = [
   {
     category: 'Authentication',
     items: [
-      { q: 'Are all watches authentic?', a: 'Absolutely. Every timepiece sold on HORLOGÉS is 100% verified authentic by our expert horologists. We source directly from authorised dealers.' },
+      { q: 'Are all watches authentic?', a: 'Absolutely. Every timepiece sold on HORLOGÉ is 100% verified authentic by our expert horologists. We source directly from authorised dealers.' },
       { q: 'Do you sell pre-owned watches?', a: 'Yes. All pre-owned pieces go through our rigorous authentication process before listing.' },
       { q: 'Are sold-out references restocked?', a: 'Some popular references are restocked periodically. Sign up for restock alerts on the product page.' },
     ],
@@ -45,11 +45,11 @@ const FAQ = () => {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a]">
-      <PageMeta title="FAQ" description="Answers to common questions about orders, shipping, returns, and watch authentication at HORLOGÉS." canonical="/help/faq" />
+      <PageMeta title="FAQ" description="Answers to common questions about orders, shipping, returns, and watch authentication at HORLOGÉ." canonical="/help/faq" />
       <DarkPage title="FAQ" subtitle="Answers to our most common questions about orders, shipping, and authentication." label="Help">
         {FAQS.map((section) => (
           <Reveal key={section.category}>
-            <DarkSection title={section.category} id={`faq-${section.category}`}>
+            <DarkSection title={section.category} id={`faq-${section.category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
               <div className="space-y-px bg-white/[0.04]">
                 {section.items.map((item, i) => {
                   const key = `${section.category}-${i}`;
@@ -63,7 +63,7 @@ const FAQ = () => {
                         <span className="text-white/70 text-sm group-hover:text-white transition-colors">{item.q}</span>
                         <motion.svg
                           width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
-                          className="text-white/25 flex-shrink-0 ml-4"
+                          className="text-white/50 flex-shrink-0 ml-4"
                           animate={{ rotate: open === key ? 180 : 0 }}
                           transition={{ duration: 0.2 }}
                         >
@@ -79,7 +79,7 @@ const FAQ = () => {
                             transition={{ duration: 0.25 }}
                             className="overflow-hidden"
                           >
-                            <p className="px-5 pb-5 text-white/35 text-sm leading-relaxed border-t border-white/[0.06] pt-4">{item.a}</p>
+                            <p className="px-5 pb-5 text-white/50 text-sm leading-relaxed border-t border-white/[0.06] pt-4">{item.a}</p>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -93,9 +93,9 @@ const FAQ = () => {
 
         <Reveal>
           <div className="border border-white/[0.06] p-8 text-center">
-            <p className="text-white/25 text-[10px] tracking-[0.25em] uppercase mb-3">Support</p>
-            <h3 className="text-white mb-2" style={{ fontFamily: "'DM Serif Display', serif", fontSize: '1.5rem' }}>Still have a question?</h3>
-            <p className="text-white/40 text-sm mb-6">Our support team is here to help.</p>
+            <p className="text-white/50 text-[10px] tracking-[0.25em] uppercase mb-3">Support</p>
+            <h2 className="text-white mb-2 font-display" style={{ fontSize: '1.5rem' }}>Still have a question?</h2>
+            <p className="text-white/50 text-sm mb-6">Our support team is here to help.</p>
             <a href="mailto:support@horloge.com" className="inline-flex items-center gap-2 text-white text-xs tracking-[0.2em] uppercase border-b border-white/20 pb-0.5 hover:border-white transition-colors">
               Contact Support
             </a>

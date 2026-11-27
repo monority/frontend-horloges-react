@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Product, User, CartItem, Cart, UI } from '../types';
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_COST } from '../config/constants';
 
 const EMPTY_USER: User = {
   uid: '',
@@ -16,11 +17,9 @@ const EMPTY_USER: User = {
 interface AppStore {
   user: User;
   isAuthenticated: boolean;
-  authLoading: boolean;
   cart: Cart;
   ui: UI;
   setUser: (userData: Partial<User> | null) => void;
-  initializeAuth: () => () => void;
   logout: () => Promise<void>;
   toggleFavorite: (product: Product) => void;
   isFavorite: (productId: number) => boolean;
@@ -28,16 +27,11 @@ interface AppStore {
   removeFromCart: (id: number, size: number | string, color: string) => void;
   updateCartQuantity: (id: number, size: number | string, color: string, quantity: number) => void;
   clearCart: () => void;
-  applyCoupon: (code: string, discount: number) => void;
   getCartCount: () => number;
   getCartSubtotal: () => number;
   getCartShipping: () => number;
-  getCartDiscount: () => number;
   getCartTotal: () => number;
-  toggleMobileMenu: () => void;
-  closeMobileMenu: () => void;
-  toggleSearch: () => void;
-  showToast: (message: string, type?: 'success' | 'error' | 'info', duration?: number) => void;
+  showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
   hideToast: () => void;
 }
 
@@ -46,17 +40,13 @@ export const useAppStore = create<AppStore>()(
     (set, get) => ({
       user: { ...EMPTY_USER },
       isAuthenticated: false,
-      authLoading: false,
-      cart: { items: [], coupon: null },
-      ui: { mobileMenuOpen: false, searchOpen: false, toast: null },
+      cart: { items: [] },
+      ui: { toast: null },
 
       setUser: (userData) => set({
         user: userData ? { ...EMPTY_USER, ...userData } : { ...EMPTY_USER },
         isAuthenticated: !!userData,
-        authLoading: false,
       }),
-
-      initializeAuth: () => () => {},
 
       logout: async () => {
         get().setUser(null);
@@ -124,43 +114,18 @@ export const useAppStore = create<AppStore>()(
 
       clearCart: () => set((s) => ({ cart: { ...s.cart, items: [] } })),
 
-      applyCoupon: (code, discount) =>
-        set((s) => ({
-          cart: { ...s.cart, coupon: { code, discount } },
-        })),
-
       getCartCount: () => get().cart.items.reduce((t, i) => t + i.quantity, 0),
 
       getCartSubtotal: () => get().cart.items.reduce((t, i) => t + i.price * i.quantity, 0),
 
-      getCartShipping: () => (get().getCartSubtotal() > 200 ? 0 : 15),
+      getCartShipping: () =>
+        get().getCartSubtotal() > FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST,
 
-      getCartDiscount: () => {
-        const { coupon } = get().cart;
-        return coupon ? get().getCartSubtotal() * (coupon.discount / 100) : 0;
-      },
+      getCartTotal: () => get().getCartSubtotal() + get().getCartShipping(),
 
-      getCartTotal: () =>
-        get().getCartSubtotal() + get().getCartShipping() - get().getCartDiscount(),
-
-      toggleMobileMenu: () =>
-        set((s) => ({
-          ui: { ...s.ui, mobileMenuOpen: !s.ui.mobileMenuOpen },
-        })),
-
-      closeMobileMenu: () =>
-        set((s) => ({
-          ui: { ...s.ui, mobileMenuOpen: false },
-        })),
-
-      toggleSearch: () =>
-        set((s) => ({
-          ui: { ...s.ui, searchOpen: !s.ui.searchOpen },
-        })),
-
-      showToast: (message, type = 'info', duration = 3000) => {
+      // Dismissal timing lives in the Toast component (single timer, pausable)
+      showToast: (message, type = 'info') => {
         set((s) => ({ ui: { ...s.ui, toast: { message, type } } }));
-        setTimeout(() => set((s) => ({ ui: { ...s.ui, toast: null } })), duration);
       },
 
       hideToast: () => set((s) => ({ ui: { ...s.ui, toast: null } })),
@@ -169,8 +134,18 @@ export const useAppStore = create<AppStore>()(
       name: 'HORLOGÉ-2026',
       partialize: (state) => ({
         cart: state.cart,
-        user: state.user?.uid ? { uid: state.user.uid } : {},
+        user: state.user?.uid ? state.user : {},
       }),
+      // Reload: re-derive the session flag from the persisted user
+      // (only cart + user are persisted; uid is the single source of truth)
+      merge: (persisted, current) => {
+        const p = persisted as Partial<AppStore> | undefined;
+        return {
+          ...current,
+          ...p,
+          isAuthenticated: !!p?.user?.uid,
+        };
+      },
     }
   )
 );
@@ -178,38 +153,30 @@ export const useAppStore = create<AppStore>()(
 export const useAuth = () => {
   const user = useAppStore((s) => s.user);
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
-  const authLoading = useAppStore((s) => s.authLoading);
   const setUser = useAppStore((s) => s.setUser);
-  const initializeAuth = useAppStore((s) => s.initializeAuth);
   const logout = useAppStore((s) => s.logout);
-  return { user, isAuthenticated, authLoading, setUser, initializeAuth, logout };
+  return { user, isAuthenticated, setUser, logout };
 };
 
 export const useCart = () => {
   const items = useAppStore((s) => s.cart.items);
-  const coupon = useAppStore((s) => s.cart.coupon);
   const addToCart = useAppStore((s) => s.addToCart);
   const removeFromCart = useAppStore((s) => s.removeFromCart);
   const updateCartQuantity = useAppStore((s) => s.updateCartQuantity);
   const clearCart = useAppStore((s) => s.clearCart);
-  const applyCoupon = useAppStore((s) => s.applyCoupon);
   const getCartCount = useAppStore((s) => s.getCartCount);
   const getCartSubtotal = useAppStore((s) => s.getCartSubtotal);
   const getCartShipping = useAppStore((s) => s.getCartShipping);
-  const getCartDiscount = useAppStore((s) => s.getCartDiscount);
   const getCartTotal = useAppStore((s) => s.getCartTotal);
   return {
     items,
-    coupon,
     addToCart,
     removeFromCart,
     updateCartQuantity,
     clearCart,
-    applyCoupon,
     getCartCount,
     getCartSubtotal,
     getCartShipping,
-    getCartDiscount,
     getCartTotal,
   };
 };
@@ -223,21 +190,7 @@ export const useFavorites = () => {
 
 export const useUI = () => {
   const toast = useAppStore((s) => s.ui.toast);
-  const mobileMenuOpen = useAppStore((s) => s.ui.mobileMenuOpen);
-  const searchOpen = useAppStore((s) => s.ui.searchOpen);
-  const toggleMobileMenu = useAppStore((s) => s.toggleMobileMenu);
-  const closeMobileMenu = useAppStore((s) => s.closeMobileMenu);
-  const toggleSearch = useAppStore((s) => s.toggleSearch);
   const showToast = useAppStore((s) => s.showToast);
   const hideToast = useAppStore((s) => s.hideToast);
-  return {
-    toast,
-    mobileMenuOpen,
-    searchOpen,
-    toggleMobileMenu,
-    closeMobileMenu,
-    toggleSearch,
-    showToast,
-    hideToast,
-  };
+  return { toast, showToast, hideToast };
 };

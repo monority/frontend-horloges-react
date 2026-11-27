@@ -1,13 +1,16 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy } from 'react';
 import { Routes, Route, Outlet } from 'react-router-dom';
 import Layout from './components/layout/Layout';
-import AuthGuard from './cfg/guards/AuthGuard';
-import UnAuthGuard from './cfg/guards/UnAuthGuard';
-import { useAppStore } from './store';
+import AuthGuard from './config/guards/AuthGuard';
+import UnAuthGuard from './config/guards/UnAuthGuard';
 import Toast from './components/ui/Toast';
 import ErrorBoundary from './components/ui/ErrorBoundary';
-import { ThemeProvider } from './cfg/theme/ThemeProvider';
 import { CursorGlow } from './components/ui/CursorGlow';
+
+// framer-motion stays out of the eager shell graph — loaded with the pages
+const MotionProvider = lazy(() =>
+  import('./config/MotionProvider').then((m) => ({ default: m.MotionProvider }))
+);
 
 // Auth layout — no Nav/Footer
 const AuthLayout = () => (
@@ -49,20 +52,12 @@ const PageLoader = () => (
 );
 
 const Root = () => {
-  const initializeAuth = useAppStore((s) => s.initializeAuth);
-  const unsubRef = useRef<(() => void) | null>(null);
-
-  // Run once on mount — initializeAuth is a stable Zustand action
-  useEffect(() => {
-    unsubRef.current = initializeAuth();
-    return () => unsubRef.current?.();
-  }, []); // mount only
-
   return (
     <ErrorBoundary>
-      <ThemeProvider>
-        <CursorGlow />
-        <Suspense fallback={<PageLoader />}>
+      <CursorGlow />
+      <Suspense fallback={<PageLoader />}>
+        {/* Respect the OS reduced-motion setting for every framer animation */}
+        <MotionProvider>
           <Routes>
           {/* Auth routes — no Nav/Footer */}
           <Route element={<AuthLayout />}>
@@ -95,8 +90,8 @@ const Root = () => {
             <Route path="*" element={<NotFound />} />
           </Route>
           </Routes>
-        </Suspense>
-      </ThemeProvider>
+        </MotionProvider>
+      </Suspense>
     </ErrorBoundary>
   );
 };
