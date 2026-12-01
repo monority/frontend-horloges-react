@@ -19,4 +19,4 @@ Showcase project. There is no backend, no real payment, and no account system. C
 
 ## License
 
-MIT is declared in the project documentation; no LICENSE file is included in this repository.
+MIT. See LICENSE.
