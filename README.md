@@ -19,4 +19,4 @@ Showcase project. There is no backend, no real payment, and no account system. C
 
 ## License
 
-MIT. See LICENSE.
+Copyright (c) 2026 Ronan Chenu. All rights reserved. See LICENSE.
